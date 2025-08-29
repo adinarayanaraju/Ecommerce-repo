@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
-import { JiraService } from "@/lib/jira-service"
 import type { Project } from "@/lib/jira-types"
 import { KanbanBoard } from "@/components/jira/kanban-board"
 import { Button } from "@/components/ui/button"
@@ -24,8 +23,13 @@ export default function ProjectBoardPage() {
   const loadProject = async (projectId: string) => {
     try {
       setLoading(true)
-      const projectData = await JiraService.getProjectById(projectId)
-      setProject(projectData)
+      const res = await fetch(`/api/jira/projects/${projectId}`)
+      if (res.ok) {
+        const projectData = await res.json()
+        setProject(projectData)
+      } else {
+        setProject(null)
+      }
     } catch (error) {
       console.error("Failed to load project:", error)
     } finally {

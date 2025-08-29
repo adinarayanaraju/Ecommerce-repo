@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "name": "Technology",
+    "slug": "technology",
+    "description": "Latest tech trends and innovations",
+    "color": "bg-primary",
+    "postCount": 15
+  },
+  {
+    "id": "2",
+    "name": "Marketing",
+    "slug": "marketing",
+    "description": "Marketing strategies and customer engagement",
+    "color": "bg-secondary",
+    "postCount": 12
+  },
+  {
+    "id": "3",
+    "name": "Business",
+    "slug": "business",
+    "description": "Business insights and entrepreneurship",
+    "color": "bg-accent",
+    "postCount": 8
+  }
+]

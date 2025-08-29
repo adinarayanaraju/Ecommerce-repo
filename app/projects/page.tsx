@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { JiraService } from "@/lib/jira-service"
 import type { Project, JiraAnalytics } from "@/lib/jira-types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -22,10 +21,12 @@ export default function ProjectsPage() {
   const loadProjectData = async () => {
     try {
       setLoading(true)
-      const [projectsData, analyticsData] = await Promise.all([
-        JiraService.getAllProjects(),
-        JiraService.getJiraAnalytics(),
+      const [projectsRes, analyticsRes] = await Promise.all([
+        fetch("/api/jira/projects"),
+        fetch("/api/jira/analytics"),
       ])
+      const projectsData = await projectsRes.json()
+      const analyticsData = await analyticsRes.json()
       setProjects(projectsData)
       setAnalytics(analyticsData)
     } catch (error) {
