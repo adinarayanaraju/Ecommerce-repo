@@ -1,0 +1,30 @@
+[
+  {
+    "id": "1",
+    "name": "To Do",
+    "description": "Work not yet started",
+    "category": "to_do",
+    "color": "bg-gray-500"
+  },
+  {
+    "id": "2",
+    "name": "In Progress",
+    "description": "Work in progress",
+    "category": "in_progress",
+    "color": "bg-blue-500"
+  },
+  {
+    "id": "3",
+    "name": "In Review",
+    "description": "Work under review",
+    "category": "in_progress",
+    "color": "bg-yellow-500"
+  },
+  {
+    "id": "4",
+    "name": "Done",
+    "description": "Work completed",
+    "category": "done",
+    "color": "bg-green-500"
+  }
+]

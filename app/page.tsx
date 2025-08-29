@@ -3,8 +3,6 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { BlogService } from "@/lib/blog-service"
-import { JiraService } from "@/lib/jira-service"
 import type { BlogPost, Project } from "@/lib/blog-types"
 import { MainHeader } from "@/components/layout/main-header"
 import { Button } from "@/components/ui/button"
@@ -24,7 +22,12 @@ export default function HomePage() {
   const loadHomeData = async () => {
     try {
       setLoading(true)
-      const [posts, projects] = await Promise.all([BlogService.getAllPosts({ limit: 3 }), JiraService.getAllProjects()])
+      const [postsRes, projectsRes] = await Promise.all([
+        fetch("/api/blog/posts?limit=3"),
+        fetch("/api/jira/projects"),
+      ])
+      const posts = await postsRes.json()
+      const projects = await projectsRes.json()
       setFeaturedPosts(posts)
       setRecentProjects(projects.slice(0, 2))
     } catch (error) {

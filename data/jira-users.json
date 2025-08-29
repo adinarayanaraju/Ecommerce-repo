@@ -1,0 +1,26 @@
+[
+  {
+    "id": "1",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "avatar": "/professional-man.png",
+    "role": "project_manager",
+    "isActive": true
+  },
+  {
+    "id": "2",
+    "name": "Sarah Wilson",
+    "email": "sarah@example.com",
+    "avatar": "/professional-woman-diverse.png",
+    "role": "developer",
+    "isActive": true
+  },
+  {
+    "id": "3",
+    "name": "Mike Johnson",
+    "email": "mike@example.com",
+    "avatar": "/placeholder.svg",
+    "role": "developer",
+    "isActive": true
+  }
+]

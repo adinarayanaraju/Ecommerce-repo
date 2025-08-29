@@ -1,0 +1,53 @@
+[
+  {
+    "id": "1",
+    "key": "ECOM-1",
+    "summary": "Implement user authentication",
+    "description": "Add login and registration functionality",
+    "type": "1",
+    "status": "2",
+    "priority": "2",
+    "assignee": "2",
+    "reporter": "1",
+    "projectId": "1",
+    "sprintId": "1",
+    "labels": ["authentication", "security"],
+    "components": ["backend", "frontend"],
+    "storyPoints": 8,
+    "timeTracking": {
+      "originalEstimate": 16,
+      "remainingEstimate": 8,
+      "timeSpent": 8
+    },
+    "createdAt": "2024-01-10T00:00:00.000Z",
+    "updatedAt": "2024-01-15T00:00:00.000Z",
+    "comments": [],
+    "attachments": [],
+    "subtasks": []
+  },
+  {
+    "id": "2",
+    "key": "ECOM-2",
+    "summary": "Fix checkout bug",
+    "description": "Payment processing fails on mobile devices",
+    "type": "2",
+    "status": "1",
+    "priority": "1",
+    "assignee": "3",
+    "reporter": "1",
+    "projectId": "1",
+    "labels": ["bug", "mobile", "payment"],
+    "components": ["frontend"],
+    "storyPoints": 3,
+    "timeTracking": {
+      "originalEstimate": 6,
+      "remainingEstimate": 6,
+      "timeSpent": 0
+    },
+    "createdAt": "2024-01-12T00:00:00.000Z",
+    "updatedAt": "2024-01-12T00:00:00.000Z",
+    "comments": [],
+    "attachments": [],
+    "subtasks": []
+  }
+]

@@ -1,7 +1,6 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { BlogService } from "@/lib/blog-service"
 import type { BlogPost, BlogCategory } from "@/lib/blog-types"
 import { BlogCard } from "@/components/blog/blog-card"
 import { Input } from "@/components/ui/input"
@@ -24,10 +23,16 @@ export default function BlogPage() {
   const loadBlogData = async () => {
     try {
       setLoading(true)
-      const [allPosts, allCategories] = await Promise.all([
-        BlogService.getAllPosts({ category: selectedCategory || undefined }),
-        BlogService.getAllCategories(),
+      const postsUrl = selectedCategory
+        ? `/api/blog/posts?category=${selectedCategory}`
+        : "/api/blog/posts"
+      const [postsRes, categoriesRes] = await Promise.all([
+        fetch(postsUrl),
+        fetch("/api/blog/categories"),
       ])
+
+      const allPosts = await postsRes.json()
+      const allCategories = await categoriesRes.json()
 
       setPosts(allPosts.slice(1)) // Skip first post for featured
       setFeaturedPost(allPosts[0] || null)
@@ -46,7 +51,8 @@ export default function BlogPage() {
     }
 
     try {
-      const searchResults = await BlogService.searchPosts(searchQuery)
+      const res = await fetch(`/api/blog/search?q=${searchQuery}`)
+      const searchResults = await res.json()
       setPosts(searchResults.slice(1))
       setFeaturedPost(searchResults[0] || null)
     } catch (error) {

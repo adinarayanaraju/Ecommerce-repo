@@ -1,0 +1,72 @@
+[
+  {
+    "id": "1",
+    "title": "The Future of E-commerce: Trends to Watch in 2024",
+    "slug": "future-of-ecommerce-2024",
+    "excerpt": "Discover the latest trends shaping the e-commerce landscape and how they impact online shopping experiences.",
+    "content": "<h2>Introduction</h2><p>The e-commerce industry continues to evolve at a rapid pace...</p>",
+    "featuredImage": "/modern-ecommerce-technology.png",
+    "author": {
+      "id": "1",
+      "name": "Sarah Johnson",
+      "avatar": "/professional-woman-diverse.png",
+      "bio": "E-commerce strategist with 10+ years of experience"
+    },
+    "category": {
+      "id": "1",
+      "name": "Technology",
+      "slug": "technology",
+      "description": "Latest tech trends and innovations",
+      "color": "bg-primary",
+      "postCount": 15
+    },
+    "tags": ["ecommerce", "technology", "trends", "2024"],
+    "publishedAt": "2024-01-15T00:00:00.000Z",
+    "updatedAt": "2024-01-15T00:00:00.000Z",
+    "status": "published",
+    "seo": {
+      "metaTitle": "The Future of E-commerce: Trends to Watch in 2024",
+      "metaDescription": "Discover the latest trends shaping the e-commerce landscape and how they impact online shopping experiences.",
+      "keywords": ["ecommerce", "trends", "2024", "online shopping", "technology"]
+    },
+    "readTime": 8,
+    "views": 1250,
+    "likes": 89,
+    "comments": []
+  },
+  {
+    "id": "2",
+    "title": "Building Customer Loyalty in the Digital Age",
+    "slug": "building-customer-loyalty-digital-age",
+    "excerpt": "Learn effective strategies to build lasting relationships with your customers in today's competitive market.",
+    "content": "<h2>Understanding Customer Loyalty</h2><p>Customer loyalty has evolved significantly...</p>",
+    "featuredImage": "/customer-loyalty-digital-marketing.png",
+    "author": {
+      "id": "2",
+      "name": "Michael Chen",
+      "avatar": "/professional-man.png",
+      "bio": "Digital marketing expert and customer experience consultant"
+    },
+    "category": {
+      "id": "2",
+      "name": "Marketing",
+      "slug": "marketing",
+      "description": "Marketing strategies and customer engagement",
+      "color": "bg-secondary",
+      "postCount": 12
+    },
+    "tags": ["customer loyalty", "marketing", "digital", "retention"],
+    "publishedAt": "2024-01-10T00:00:00.000Z",
+    "updatedAt": "2024-01-10T00:00:00.000Z",
+    "status": "published",
+    "seo": {
+      "metaTitle": "Building Customer Loyalty in the Digital Age - Marketing Guide",
+      "metaDescription": "Learn effective strategies to build lasting relationships with your customers in today's competitive market.",
+      "keywords": ["customer loyalty", "digital marketing", "customer retention", "engagement"]
+    },
+    "readTime": 6,
+    "views": 980,
+    "likes": 67,
+    "comments": []
+  }
+]

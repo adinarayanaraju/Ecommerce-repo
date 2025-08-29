@@ -9,252 +9,140 @@ import type {
   Board,
   JiraAnalytics,
 } from "./jira-types"
+import fs from "fs/promises"
+import path from "path"
 
-// Mock data
-const mockUsers: User[] = [
-  {
-    id: "1",
-    name: "John Doe",
-    email: "john@example.com",
-    avatar: "/professional-man.png",
-    role: "project_manager",
-    isActive: true,
-  },
-  {
-    id: "2",
-    name: "Sarah Wilson",
-    email: "sarah@example.com",
-    avatar: "/professional-woman-diverse.png",
-    role: "developer",
-    isActive: true,
-  },
-  {
-    id: "3",
-    name: "Mike Johnson",
-    email: "mike@example.com",
-    avatar: "/placeholder.svg",
-    role: "developer",
-    isActive: true,
-  },
-]
+// Path to the data files
+const dataPath = path.join(process.cwd(), "data")
 
-const mockIssueTypes: IssueType[] = [
-  {
-    id: "1",
-    name: "Story",
-    description: "User story",
-    iconUrl: "📖",
-    color: "bg-green-500",
-    isSubtask: false,
-  },
-  {
-    id: "2",
-    name: "Bug",
-    description: "Bug report",
-    iconUrl: "🐛",
-    color: "bg-red-500",
-    isSubtask: false,
-  },
-  {
-    id: "3",
-    name: "Task",
-    description: "General task",
-    iconUrl: "✅",
-    color: "bg-blue-500",
-    isSubtask: false,
-  },
-  {
-    id: "4",
-    name: "Epic",
-    description: "Large feature",
-    iconUrl: "🚀",
-    color: "bg-purple-500",
-    isSubtask: false,
-  },
-]
+// Helper function to read and parse JSON data
+async function readData<T>(filename: string): Promise<T> {
+  const filePath = path.join(dataPath, filename)
+  const jsonData = await fs.readFile(filePath, "utf-8")
+  return JSON.parse(jsonData)
+}
 
-const mockIssueStatuses: IssueStatus[] = [
-  {
-    id: "1",
-    name: "To Do",
-    description: "Work not yet started",
-    category: "to_do",
-    color: "bg-gray-500",
-  },
-  {
-    id: "2",
-    name: "In Progress",
-    description: "Work in progress",
-    category: "in_progress",
-    color: "bg-blue-500",
-  },
-  {
-    id: "3",
-    name: "In Review",
-    description: "Work under review",
-    category: "in_progress",
-    color: "bg-yellow-500",
-  },
-  {
-    id: "4",
-    name: "Done",
-    description: "Work completed",
-    category: "done",
-    color: "bg-green-500",
-  },
-]
+// In-memory cache for the data
+let users: User[] | null = null
+let issueTypes: IssueType[] | null = null
+let issueStatuses: IssueStatus[] | null = null
+let issuePriorities: IssuePriority[] | null = null
+let projects: Project[] | null = null
+let issues: Issue[] | null = null
+let sprints: Sprint[] | null = null
 
-const mockIssuePriorities: IssuePriority[] = [
-  {
-    id: "1",
-    name: "Highest",
-    description: "Highest priority",
-    iconUrl: "🔴",
-    color: "text-red-600",
-    level: 1,
-  },
-  {
-    id: "2",
-    name: "High",
-    description: "High priority",
-    iconUrl: "🟠",
-    color: "text-orange-500",
-    level: 2,
-  },
-  {
-    id: "3",
-    name: "Medium",
-    description: "Medium priority",
-    iconUrl: "🟡",
-    color: "text-yellow-500",
-    level: 3,
-  },
-  {
-    id: "4",
-    name: "Low",
-    description: "Low priority",
-    iconUrl: "🟢",
-    color: "text-green-500",
-    level: 4,
-  },
-]
+async function getUsers(): Promise<User[]> {
+  if (users) return users
+  users = await readData<User[]>("jira-users.json")
+  return users
+}
 
-const mockProjects: Project[] = [
-  {
-    id: "1",
-    name: "E-commerce Platform",
-    key: "ECOM",
-    description: "Main e-commerce platform development",
-    type: "software",
-    lead: mockUsers[0],
-    members: mockUsers,
-    createdAt: new Date("2024-01-01"),
-    updatedAt: new Date("2024-01-15"),
-    status: "active",
-    avatar: "/placeholder.svg",
-  },
-  {
-    id: "2",
-    name: "Mobile App",
-    key: "MOBILE",
-    description: "Mobile application for e-commerce",
-    type: "software",
-    lead: mockUsers[1],
-    members: [mockUsers[1], mockUsers[2]],
-    createdAt: new Date("2024-01-10"),
-    updatedAt: new Date("2024-01-15"),
-    status: "active",
-    avatar: "/placeholder.svg",
-  },
-]
+async function getIssueTypes(): Promise<IssueType[]> {
+  if (issueTypes) return issueTypes
+  issueTypes = await readData<IssueType[]>("jira-issue-types.json")
+  return issueTypes
+}
 
-const mockIssues: Issue[] = [
-  {
-    id: "1",
-    key: "ECOM-1",
-    summary: "Implement user authentication",
-    description: "Add login and registration functionality",
-    type: mockIssueTypes[0],
-    status: mockIssueStatuses[1],
-    priority: mockIssuePriorities[1],
-    assignee: mockUsers[1],
-    reporter: mockUsers[0],
-    projectId: "1",
-    sprintId: "1",
-    labels: ["authentication", "security"],
-    components: ["backend", "frontend"],
-    storyPoints: 8,
-    timeTracking: {
-      originalEstimate: 16,
-      remainingEstimate: 8,
-      timeSpent: 8,
-    },
-    createdAt: new Date("2024-01-10"),
-    updatedAt: new Date("2024-01-15"),
-    comments: [],
-    attachments: [],
-    subtasks: [],
-  },
-  {
-    id: "2",
-    key: "ECOM-2",
-    summary: "Fix checkout bug",
-    description: "Payment processing fails on mobile devices",
-    type: mockIssueTypes[1],
-    status: mockIssueStatuses[0],
-    priority: mockIssuePriorities[0],
-    assignee: mockUsers[2],
-    reporter: mockUsers[0],
-    projectId: "1",
-    labels: ["bug", "mobile", "payment"],
-    components: ["frontend"],
-    storyPoints: 3,
-    timeTracking: {
-      originalEstimate: 6,
-      remainingEstimate: 6,
-      timeSpent: 0,
-    },
-    createdAt: new Date("2024-01-12"),
-    updatedAt: new Date("2024-01-12"),
-    comments: [],
-    attachments: [],
-    subtasks: [],
-  },
-]
+async function getIssueStatuses(): Promise<IssueStatus[]> {
+  if (issueStatuses) return issueStatuses
+  issueStatuses = await readData<IssueStatus[]>("jira-issue-statuses.json")
+  return issueStatuses
+}
 
-const mockSprints: Sprint[] = [
-  {
-    id: "1",
-    name: "Sprint 1",
-    projectId: "1",
-    goal: "Implement core authentication features",
-    startDate: new Date("2024-01-08"),
-    endDate: new Date("2024-01-22"),
-    status: "active",
-    issues: [mockIssues[0]],
-    createdAt: new Date("2024-01-05"),
-  },
-]
+async function getIssuePriorities(): Promise<IssuePriority[]> {
+  if (issuePriorities) return issuePriorities
+  issuePriorities = await readData<IssuePriority[]>("jira-issue-priorities.json")
+  return issuePriorities
+}
+
+async function getIssues(): Promise<Issue[]> {
+  if (issues) return issues
+
+  const [
+    issuesData,
+    allUsers,
+    allIssueTypes,
+    allIssueStatuses,
+    allIssuePriorities,
+  ] = await Promise.all([
+    readData<any[]>("jira-issues.json"),
+    getUsers(),
+    getIssueTypes(),
+    getIssueStatuses(),
+    getIssuePriorities(),
+  ])
+
+  const userMap = new Map(allUsers.map((u) => [u.id, u]))
+  const typeMap = new Map(allIssueTypes.map((t) => [t.id, t]))
+  const statusMap = new Map(allIssueStatuses.map((s) => [s.id, s]))
+  const priorityMap = new Map(allIssuePriorities.map((p) => [p.id, p]))
+
+  issues = issuesData.map((issue) => ({
+    ...issue,
+    type: typeMap.get(issue.type),
+    status: statusMap.get(issue.status),
+    priority: priorityMap.get(issue.priority),
+    assignee: issue.assignee ? userMap.get(issue.assignee) : undefined,
+    reporter: userMap.get(issue.reporter),
+    createdAt: new Date(issue.createdAt),
+    updatedAt: new Date(issue.updatedAt),
+  }))
+  return issues
+}
+
+async function getProjects(): Promise<Project[]> {
+  if (projects) return projects
+
+  const [projectsData, allUsers] = await Promise.all([
+    readData<any[]>("jira-projects.json"),
+    getUsers(),
+  ])
+
+  const userMap = new Map(allUsers.map((u) => [u.id, u]))
+
+  projects = projectsData.map((project) => ({
+    ...project,
+    lead: userMap.get(project.lead),
+    members: project.members.map((id: string) => userMap.get(id)),
+    createdAt: new Date(project.createdAt),
+    updatedAt: new Date(project.updatedAt),
+  }))
+  return projects
+}
+
+async function getSprints(): Promise<Sprint[]> {
+  if (sprints) return sprints
+
+  const [sprintsData, allIssues] = await Promise.all([
+    readData<any[]>("jira-sprints.json"),
+    getIssues(),
+  ])
+
+  const issueMap = new Map(allIssues.map((i) => [i.id, i]))
+
+  sprints = sprintsData.map((sprint) => ({
+    ...sprint,
+    issues: sprint.issues.map((id: string) => issueMap.get(id)),
+    startDate: new Date(sprint.startDate),
+    endDate: new Date(sprint.endDate),
+    createdAt: new Date(sprint.createdAt),
+  }))
+  return sprints
+}
 
 export class JiraService {
   // Projects
   static async getAllProjects(): Promise<Project[]> {
-    return mockProjects
+    return getProjects()
   }
 
   static async getProjectById(id: string): Promise<Project | null> {
-    return mockProjects.find((project) => project.id === id) || null
+    const projects = await getProjects()
+    return projects.find((project) => project.id === id) || null
   }
 
   static async createProject(projectData: Omit<Project, "id" | "createdAt" | "updatedAt">): Promise<Project> {
-    const newProject: Project = {
-      ...projectData,
-      id: Date.now().toString(),
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    }
-    mockProjects.push(newProject)
-    return newProject
+    throw new Error("createProject is not implemented for static JSON data.")
   }
 
   // Issues
@@ -267,7 +155,8 @@ export class JiraService {
       sprint?: string
     },
   ): Promise<Issue[]> {
-    let issues = mockIssues.filter((issue) => issue.projectId === projectId)
+    let allIssues = await getIssues()
+    let issues = allIssues.filter((issue) => issue.projectId === projectId)
 
     if (filters?.status) {
       issues = issues.filter((issue) => issue.status.id === filters.status)
@@ -286,44 +175,29 @@ export class JiraService {
   }
 
   static async getIssueById(id: string): Promise<Issue | null> {
-    return mockIssues.find((issue) => issue.id === id) || null
+    const issues = await getIssues()
+    return issues.find((issue) => issue.id === id) || null
   }
 
   static async createIssue(
     issueData: Omit<Issue, "id" | "key" | "createdAt" | "updatedAt" | "comments" | "attachments" | "subtasks">,
   ): Promise<Issue> {
-    const project = await this.getProjectById(issueData.projectId)
-    const issueCount = mockIssues.filter((i) => i.projectId === issueData.projectId).length + 1
-
-    const newIssue: Issue = {
-      ...issueData,
-      id: Date.now().toString(),
-      key: `${project?.key}-${issueCount}`,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      comments: [],
-      attachments: [],
-      subtasks: [],
-    }
-    mockIssues.push(newIssue)
-    return newIssue
+    throw new Error("createIssue is not implemented for static JSON data.")
   }
 
   static async updateIssue(id: string, updates: Partial<Issue>): Promise<Issue | null> {
-    const index = mockIssues.findIndex((issue) => issue.id === id)
-    if (index === -1) return null
-
-    mockIssues[index] = { ...mockIssues[index], ...updates, updatedAt: new Date() }
-    return mockIssues[index]
+    throw new Error("updateIssue is not implemented for static JSON data.")
   }
 
   // Sprints
   static async getSprintsByProject(projectId: string): Promise<Sprint[]> {
-    return mockSprints.filter((sprint) => sprint.projectId === projectId)
+    const sprints = await getSprints()
+    return sprints.filter((sprint) => sprint.projectId === projectId)
   }
 
   static async getActiveSprintByProject(projectId: string): Promise<Sprint | null> {
-    return mockSprints.find((sprint) => sprint.projectId === projectId && sprint.status === "active") || null
+    const sprints = await getSprints()
+    return sprints.find((sprint) => sprint.projectId === projectId && sprint.status === "active") || null
   }
 
   // Board
@@ -346,28 +220,30 @@ export class JiraService {
 
   // Reference data
   static async getIssueTypes(): Promise<IssueType[]> {
-    return mockIssueTypes
+    return getIssueTypes()
   }
 
   static async getIssueStatuses(): Promise<IssueStatus[]> {
-    return mockIssueStatuses
+    return getIssueStatuses()
   }
 
   static async getIssuePriorities(): Promise<IssuePriority[]> {
-    return mockIssuePriorities
+    return getIssuePriorities()
   }
 
   static async getUsers(): Promise<User[]> {
-    return mockUsers
+    return getUsers()
   }
 
   // Analytics
   static async getJiraAnalytics(): Promise<JiraAnalytics> {
+    const allProjects = await getProjects()
+    const allIssues = await getIssues()
     return {
-      totalProjects: mockProjects.length,
-      totalIssues: mockIssues.length,
-      activeIssues: mockIssues.filter((i) => i.status.category !== "done").length,
-      completedIssues: mockIssues.filter((i) => i.status.category === "done").length,
+      totalProjects: allProjects.length,
+      totalIssues: allIssues.length,
+      activeIssues: allIssues.filter((i) => i.status.category !== "done").length,
+      completedIssues: allIssues.filter((i) => i.status.category === "done").length,
       averageResolutionTime: 5.2,
       issuesByType: [
         { type: "Story", count: 15 },

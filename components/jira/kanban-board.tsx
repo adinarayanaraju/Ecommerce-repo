@@ -2,8 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { DragDropContext, Droppable, Draggable, type DropResult } from "@hello-pangea/dnd"
-import type { Issue, Board, BoardColumn } from "@/lib/jira-types"
-import { JiraService } from "@/lib/jira-service"
+import type { Issue, Board, BoardColumn, IssueStatus } from "@/lib/jira-types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -26,10 +25,12 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
   const loadBoardData = async () => {
     try {
       setLoading(true)
-      const [boardData, issuesData] = await Promise.all([
-        JiraService.getBoardByProject(projectId),
-        JiraService.getIssuesByProject(projectId),
+      const [boardRes, issuesRes] = await Promise.all([
+        fetch(`/api/jira/boards/${projectId}`),
+        fetch(`/api/jira/issues?projectId=${projectId}`),
       ])
+      const boardData = await boardRes.json()
+      const issuesData = await issuesRes.json()
       setBoard(boardData)
       setIssues(issuesData)
     } catch (error) {
@@ -59,14 +60,19 @@ export function KanbanBoard({ projectId }: KanbanBoardProps) {
 
     // Get the new status (assuming first status in column)
     const newStatusId = destinationColumn.statusIds[0]
-    const statuses = await JiraService.getIssueStatuses()
+    const statusesRes = await fetch("/api/jira/issues/statuses")
+    const statuses: IssueStatus[] = await statusesRes.json()
     const newStatus = statuses.find((s) => s.id === newStatusId)
 
     if (!newStatus) return
 
     // Update the issue status
     try {
-      await JiraService.updateIssue(issue.id, { status: newStatus })
+      await fetch(`/api/jira/issues/${issue.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus }),
+      })
 
       // Update local state
       setIssues((prevIssues) => prevIssues.map((i) => (i.id === issue.id ? { ...i, status: newStatus } : i)))

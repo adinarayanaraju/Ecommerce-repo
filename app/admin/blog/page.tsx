@@ -2,7 +2,6 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { BlogService } from "@/lib/blog-service"
 import type { BlogPost, BlogAnalytics } from "@/lib/blog-types"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -24,7 +23,12 @@ export default function AdminBlogPage() {
   const loadBlogData = async () => {
     try {
       setLoading(true)
-      const [allPosts, blogAnalytics] = await Promise.all([BlogService.getAllPosts(), BlogService.getBlogAnalytics()])
+      const [postsRes, analyticsRes] = await Promise.all([
+        fetch("/api/blog/posts"),
+        fetch("/api/blog/analytics"),
+      ])
+      const allPosts = await postsRes.json()
+      const blogAnalytics = await analyticsRes.json()
       setPosts(allPosts)
       setAnalytics(blogAnalytics)
     } catch (error) {
@@ -41,7 +45,8 @@ export default function AdminBlogPage() {
     }
 
     try {
-      const searchResults = await BlogService.searchPosts(searchQuery)
+      const res = await fetch(`/api/blog/search?q=${searchQuery}`)
+      const searchResults = await res.json()
       setPosts(searchResults)
     } catch (error) {
       console.error("Search failed:", error)
@@ -51,7 +56,7 @@ export default function AdminBlogPage() {
   const handleDeletePost = async (id: string) => {
     if (confirm("Are you sure you want to delete this post?")) {
       try {
-        await BlogService.deletePost(id)
+        await fetch(`/api/blog/posts/${id}`, { method: "DELETE" })
         setPosts(posts.filter((post) => post.id !== id))
       } catch (error) {
         console.error("Failed to delete post:", error)

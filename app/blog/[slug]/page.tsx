@@ -4,7 +4,6 @@ import { useState, useEffect } from "react"
 import { useParams } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { BlogService } from "@/lib/blog-service"
 import type { BlogPost } from "@/lib/blog-types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -26,13 +25,22 @@ export default function BlogPostPage() {
   const loadPost = async (slug: string) => {
     try {
       setLoading(true)
-      const [postData, allPosts] = await Promise.all([
-        BlogService.getPostBySlug(slug),
-        BlogService.getAllPosts({ limit: 3 }),
+      const [postRes, relatedPostsRes] = await Promise.all([
+        fetch(`/api/blog/posts/${slug}`),
+        fetch(`/api/blog/posts?limit=4`), // Fetch 4 to find 3 related posts
       ])
 
-      setPost(postData)
-      setRelatedPosts(allPosts.filter((p) => p.slug !== slug))
+      if (postRes.ok) {
+        const postData = await postRes.json()
+        setPost(postData)
+      } else {
+        setPost(null)
+      }
+
+      if (relatedPostsRes.ok) {
+        const allPosts = await relatedPostsRes.json()
+        setRelatedPosts(allPosts.filter((p: BlogPost) => p.slug !== slug).slice(0, 3))
+      }
     } catch (error) {
       console.error("Failed to load post:", error)
     } finally {
